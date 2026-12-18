@@ -1,0 +1,52 @@
+# Trivy suppressions for the Security workflow (trivy-fs job).
+#
+# Every entry is scoped to specific paths and expires after 30 days, so the
+# gate fails again on 2027-01-17 unless someone fixes the finding or renews this
+# file with a new statement. Trivy's default config scan flags these as
+# CRITICAL or HIGH.
+
+misconfigurations:
+  # DS-0002: "Image user should not be root". Build, devcontainer and test-fixture
+  # images run as root on purpose: builds install system packages, the devcontainer
+  # needs root for its tooling, and the Kerberos KDC and Hadoop test containers
+  # need root to bind ports and write their data. The release and quickstart
+  # images also run as root today. Adding a USER directive there needs a
+  # docker build and a run of the sail binary to verify, and this workflow cannot
+  # do that yet. Follow-up: add a non-root runtime user to those two images.
+  - id: DS-0002
+    paths:
+      - .devcontainer/Dockerfile
+      - docker/dev/Dockerfile
+      - docker/quickstart/Dockerfile
+      - docker/release/Dockerfile
+      - python/pysail/testing/_dev/containers/kerberos-kdc/Dockerfile
+      - scripts/hadoop/Dockerfile
+    statement: "Root is intentional for build, devcontainer and test-fixture images; release and quickstart runtime user is a tracked follow-up."
+    expired_at: 2027-01-17
+
+  # KSV-0045 (CRITICAL), KSV-0014, KSV-0118: the sample Kubernetes manifests in
+  # k8s/ are the kind-based quickstart from docs/guide/deployment/kubernetes.md.
+  # The Role grants verbs "*" on pods because the sail driver creates, watches and
+  # deletes worker pods, and the verb list has not been audited against the driver
+  # yet. The filesystem and security-context findings come from the same sample
+  # pod spec. Follow-up: narrow the Role verbs to the ones the driver uses and set
+  # a restricted security context in k8s/sail.yaml.
+  - id: KSV-0045
+    paths:
+      - k8s/sail.yaml
+    statement: "Sample kind quickstart Role grants verbs * on pods; narrowing it needs an audit of the sail Kubernetes driver's API calls. Tracked follow-up."
+    expired_at: 2027-01-17
+
+  - id: KSV-0014
+    paths:
+      - k8s/sail.yaml
+      - k8s/test-volume-patch.yaml
+    statement: "Sample kind quickstart pod spec has a writable root filesystem; a read-only root needs the worker and volume paths confirmed first. Tracked follow-up."
+    expired_at: 2027-01-17
+
+  - id: KSV-0118
+    paths:
+      - k8s/sail.yaml
+      - k8s/test-volume-patch.yaml
+    statement: "Sample kind quickstart pod spec uses the default security context; setting one needs the same follow-up as KSV-0014. Tracked follow-up."
+    expired_at: 2027-01-17

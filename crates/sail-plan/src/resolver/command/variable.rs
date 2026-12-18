@@ -1,4 +1,3 @@
-#[expect(clippy::disallowed_types)]
 use datafusion_expr::{LogicalPlan, ResetVariable, SetVariable, Statement};
 use sail_sql_analyzer::parser::parse_native_config_value;
 
