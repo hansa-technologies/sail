@@ -63,7 +63,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          ref: ${{ github.event_name == 'pull_request' && '' || github.event.repository.default_branch }}
+          # `cond && '' || x` always yields x in GitHub expressions ('' is falsy), so a
+          # pull request checks out the default branch and the PR's .gitleaks.toml is
+          # missing. Check out the PR head SHA explicitly instead.
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.repository.default_branch }}
 
       - name: Install gitleaks 8.30.1
         env:
