@@ -1,0 +1,35 @@
+# Gitleaks config for hansa-technologies/sail.
+#
+# Starts from gitleaks' default ruleset. Each allowlist below suppresses one
+# known false positive by its exact text, so a real credential elsewhere in the
+# repo or history still fails the Security workflow.
+
+title = "sail gitleaks config"
+
+[extend]
+useDefault = true
+
+# Azurite's published development storage key for the well-known
+# `devstoreaccount1` account. It is public and documented by Microsoft, used
+# only against the local emulator in docs/development/recipes/object-store.md.
+[[allowlists]]
+description = "Azurite public development storage key (devstoreaccount1)"
+regexes = ['''Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==''']
+
+# Crate name `libcrux-secrets` in Cargo.lock contains the word "secret". It is
+# a package name, not a credential. The match spans two lines of the lock file,
+# so this keys on the file path and the crate name together.
+[[allowlists]]
+description = "Cargo.lock package name libcrux-secrets"
+condition = "AND"
+paths = ['''(^|/)Cargo\.lock$''']
+regexTarget = "match"
+regexes = ['''libcrux-secrets''']
+
+# Type alias emitted by bindgen for the GSSAPI lucid key struct in
+# crates/sail-catalog-hms/src/security/gssapi_bindings.rs. A Rust type name, not
+# a credential.
+[[allowlists]]
+description = "bindgen type alias gss_krb5_lucid_key_t"
+regexTarget = "line"
+regexes = ['''pub type gss_krb5_lucid_key_t = gss_krb5_lucid_key;''']
