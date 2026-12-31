@@ -43,10 +43,10 @@ impl PySparkUdfPayload {
                 read_udfs.call1((serializer, infile, eval_type))?
             }
         };
-        tuple
-            .get_item(0)?
-            .into_pyobject(py)
-            .map_err(|e| PyUdfError::PythonError(e.into()))
+        // `into_pyobject` on a `Bound<PyAny>` is infallible, so its error type is
+        // `Infallible` and the `map_err` arm could never run.
+        let Ok(obj) = tuple.get_item(0)?.into_pyobject(py);
+        Ok(obj)
     }
 
     pub fn build(
