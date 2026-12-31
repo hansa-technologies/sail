@@ -61,7 +61,8 @@
   "pnpm": {
     "overrides": {
       "svgo>css-select": "^7.0.0",
-      "svgo>css-what": "^8.1.0"
+      "svgo>css-what": "^8.1.0",
+      "js-yaml@>=3.0.0 <3.15.3": "^3.15.3"
     }
   },
   "packageManager": "pnpm@10.12.3"
